@@ -5,7 +5,8 @@ public enum EquipmentType
 {
     Sword = 0,
     Bow = 1,
-    Staff = 2
+    Staff = 2,
+    Top = 3, Bottom = 4, Helmet = 5, Shoes = 6, Gloves = 7 //장비 번호
 }
 
 /// <summary>
@@ -27,6 +28,7 @@ public class EquipmentData : ScriptableObject
     [Min(0)]
     [SerializeField] private int baseAttack = 10;
 
+    // 같은 레벨의 같은 종류(무기 or 방어구)는 같은 강화 테이블을 공유한다.
     [Header("강화 테이블")]
     [SerializeField] private EnhancementTable enhancementTable;
 

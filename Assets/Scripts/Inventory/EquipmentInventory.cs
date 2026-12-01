@@ -7,7 +7,7 @@ using System;
 /// </summary>
 public class EquipmentInventory
 {
-    public readonly EquipmentInstance[] slots;
+    private readonly EquipmentInstance[] slots;
 
     public int Capacity => slots.Length;
 
@@ -74,7 +74,10 @@ public class EquipmentInventory
         return true;
     }
 
-
+    /// <summary>
+    /// Commission이 제출 검사와 회수 시 호출
+    /// 전달받은 장비 객체의 현재 슬롯을 찾으며, 없으면 -1을 반환한다.
+    /// </summary>
     public int FindIndex(EquipmentInstance equipment)
     {
         if (equipment == null) return -1;
@@ -93,5 +96,19 @@ public class EquipmentInventory
     {
         if (slotIndex < 0 || slotIndex >= slots.Length)
             throw new ArgumentOutOfRangeException(nameof(slotIndex));
+    }
+
+    /// <summary>
+    /// 장비 장착을 누를 때 기존 장착 장비가 있으면 교체
+    /// 장비가 없으면 장착하고 해당 칸을 비운다.
+    /// </summary>
+    internal bool TryReplaceForEquip(int index, EquipmentInstance selected, EquipmentInstance previous)
+    {
+        ValidateIndex(index);
+        if (selected == null || !ReferenceEquals(slots[index], selected)) return false;
+        if (previous != null && FindIndex(previous) >= 0) return false;
+
+        slots[index] = previous;
+        return true;
     }
 }

@@ -33,6 +33,9 @@ public sealed class EnhancementTestUI : MonoBehaviour
     [SerializeField] private CommissionTestUI commissionUI;
     private bool CommissionBlocksActions => commissionUI != null && commissionUI.BlocksInventoryAction;
 
+    [SerializeField] private EquipmentWindowUI equipmentWindowUI;
+    private PlayerEquipment playerEquipment;
+
     private EquipmentInventory inventory;
     private EnhancementService enhancementService;
     private GoldWallet wallet;
@@ -61,6 +64,11 @@ public sealed class EnhancementTestUI : MonoBehaviour
         inventory = new EquipmentInventory(InventorySize);
         enhancementService = new EnhancementService();
         wallet = new GoldWallet(startingGold);
+
+        playerEquipment = new PlayerEquipment(inventory);
+        if (equipmentWindowUI != null)
+            equipmentWindowUI.Initialize(inventory, playerEquipment, () => CommissionBlocksActions,
+                RefreshAfterEquipmentChange, ShowMessage);
 
         RefreshUI();
 
@@ -189,6 +197,7 @@ public sealed class EnhancementTestUI : MonoBehaviour
         if (!inventory.TryRemove(selectedSlotIndex))
         {
             ShowMessage("선택한 장비를 제거하지 못했습니다.");
+            return;
         }
 
         selectedSlotIndex = -1;
@@ -217,6 +226,15 @@ public sealed class EnhancementTestUI : MonoBehaviour
     /// 회수된 장비를 선택한 채로 남기지 않고 슬롯과 잔액을 갱신
     /// </summary>
     public void RefreshAfterCommissionChange()
+    {
+        selectedSlotIndex = -1;
+        RefreshUI();
+    }
+
+    /// <summary>
+    /// 장착 또는 해제가 끝나면 기존 강화 선택을 풀고 가방을 다시 표시한다.
+    /// </summary>
+    private void RefreshAfterEquipmentChange()
     {
         selectedSlotIndex = -1;
         RefreshUI();
