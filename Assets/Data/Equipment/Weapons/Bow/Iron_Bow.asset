@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Iron_Bow
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
   equipmentId: 1102
-  displayName: "\uCCA0\uC81C\uD65C"
+  displayName: "\uCCA0\uC81C \uD65C"
   equipmentType: 1
-  icon: {fileID: 0}
+  icon: {fileID: 8837576899338593807, guid: a1692111d8aa60345b21719218cb0823, type: 3}
   baseAttack: 10
   enhancementTable: {fileID: 11400000, guid: 12b7fba99fb61b841b44ec6713dd2e7b, type: 2}
   basePrice: 200

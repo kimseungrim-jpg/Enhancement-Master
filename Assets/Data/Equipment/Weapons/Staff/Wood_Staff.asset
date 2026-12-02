@@ -15,7 +15,7 @@ MonoBehaviour:
   equipmentId: 1201
   displayName: "\uB098\uBB34 \uC2A4\uD0DC\uD504"
   equipmentType: 2
-  icon: {fileID: 0}
-  baseAttack: 5
+  icon: {fileID: -4622911194792417993, guid: 9382a4f0561cf0b4eb9e06f4c8ccbeec, type: 3}
+  baseAttack: 10
   enhancementTable: {fileID: 11400000, guid: 12b7fba99fb61b841b44ec6713dd2e7b, type: 2}
   basePrice: 100

@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Rusted_Sword
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
   equipmentId: 1001
-  displayName: "\uCCA0\uAC80"
+  displayName: "\uB179\uC2A8 \uAC80"
   equipmentType: 0
-  icon: {fileID: 0}
+  icon: {fileID: 4972555332090378382, guid: 024dff85047d6c544b6548638909a370, type: 3}
   baseAttack: 5
   enhancementTable: {fileID: 11400000, guid: 12b7fba99fb61b841b44ec6713dd2e7b, type: 2}
   basePrice: 100

@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Rusted_Bow
   m_EditorClassIdentifier: Assembly-CSharp::EquipmentData
   equipmentId: 1101
-  displayName: "\uB179\uC2A8\uD65C"
+  displayName: "\uB179\uC2A8 \uD65C"
   equipmentType: 1
-  icon: {fileID: 0}
+  icon: {fileID: 9175279232838596612, guid: 85813f422223de4488b33b1752214574, type: 3}
   baseAttack: 5
   enhancementTable: {fileID: 11400000, guid: 12b7fba99fb61b841b44ec6713dd2e7b, type: 2}
   basePrice: 100
