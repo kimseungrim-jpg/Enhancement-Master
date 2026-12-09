@@ -13,6 +13,8 @@ public sealed class EquipmentWindowUI : MonoBehaviour
     [SerializeField] private EquipmentSlotClick[] wornClicks = new EquipmentSlotClick[6];
     [SerializeField] private TMP_Text[] wornLabels = new TMP_Text[6];
 
+    private readonly EquipmentSlotView[] wornViews = new EquipmentSlotView[6];
+
     [Header("우클릭 메뉴")]
     [SerializeField] private RectTransform menuLayer;
     [SerializeField] private RectTransform actionButton;
@@ -162,6 +164,13 @@ public sealed class EquipmentWindowUI : MonoBehaviour
         for (int i = 0; i < wornLabels.Length; i++)
         {
             var item = playerEquipment.GetEquipped((WearSlot)i);
+
+            if (wornViews[i] != null)
+            {
+                wornViews[i].Refresh(item);
+                continue;
+            }
+
             wornLabels[i].text = WearNames[i] + "\n" + (item == null ? "비어 있음" :
                 $"{item.Data.DisplayName} +{item.EnhacementLevel}");
         }

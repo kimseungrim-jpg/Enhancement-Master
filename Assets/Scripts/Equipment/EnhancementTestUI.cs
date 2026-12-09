@@ -24,6 +24,8 @@ public sealed class EnhancementTestUI : MonoBehaviour
     [Header("인벤토리와 강화칸")]
     [SerializeField] private TMP_Text[] slotTexts = new TMP_Text[InventorySize];
 
+    private readonly EquipmentSlotView[] slotViews = new EquipmentSlotView[InventorySize];
+
     [SerializeField] private TMP_Text selectedEquipmentText;
     [SerializeField] private TMP_Text resultText;
 
@@ -249,6 +251,12 @@ public sealed class EnhancementTestUI : MonoBehaviour
         for (int i = 0; i < inventory.Capacity; i++)
         {
             EquipmentInstance item = inventory.GetEquipment(i);
+
+            if (slotViews[i] != null)
+            {
+                slotViews[i].Refresh(item, i == selectedSlotIndex);
+                continue;
+            }
 
             string marker = i == selectedSlotIndex ? "[선택]" : "";
 
