@@ -61,6 +61,8 @@ public sealed class EnhancementTestUI : MonoBehaviour
                 Debug.LogError($"Slot Texts의 {i}번 텍스트가 없습니다.", this);
                 return;
             }
+
+            slotViews[i] = EquipmentSlotView.Bind(slotTexts[i]);
         }
 
         inventory = new EquipmentInventory(InventorySize);

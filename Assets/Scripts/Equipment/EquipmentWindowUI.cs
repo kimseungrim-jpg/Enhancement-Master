@@ -62,6 +62,9 @@ public sealed class EquipmentWindowUI : MonoBehaviour
         for (int i = 0; i < wornClicks.Length; i++)
         {
             int index = i;
+
+            wornViews[i] = EquipmentSlotView.Bind(wornLabels[i]);
+
             wornClicks[i].RightClick = pos => OpenGearMenu(false, index, pos);
         }
         // 슬롯과 UI는 같은 씬에서 함께 사용하며, Awake에서 한 번만 연결한다.
