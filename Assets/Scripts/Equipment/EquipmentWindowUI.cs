@@ -9,7 +9,6 @@ public sealed class EquipmentWindowUI : MonoBehaviour
 {
     [Header("장비창")]
     [SerializeField] private GameObject equipmentPanel;
-    [SerializeField] private EquipmentSlotClick[] bagClicks = new EquipmentSlotClick[5];
     [SerializeField] private EquipmentSlotClick[] wornClicks = new EquipmentSlotClick[6];
     [SerializeField] private TMP_Text[] wornLabels = new TMP_Text[6];
 
@@ -33,7 +32,7 @@ public sealed class EquipmentWindowUI : MonoBehaviour
     private bool GearBlocked => isBlocked();
 
     /// <summary>
-    /// Awake에서 기존 가방을 만든 직후 슬롯에 우클릭 동작을 연결한다.
+    /// EnhancementTestUI.Awake에서 가방 정보를 받아 착용 슬롯의 우클릭을 연결한다.
     /// </summary>
     public void Initialize(EquipmentInventory bag, PlayerEquipment gear, Func<bool> blocked, Action changed, Action<string> message)
     {
@@ -41,11 +40,9 @@ public sealed class EquipmentWindowUI : MonoBehaviour
         if (bag == null || gear == null || blocked == null || changed == null || message == null)
             throw new ArgumentException("장비창에 필요한 가방, 착용 정보 또는 UI 함수가 없습니다.");
 
-        if (!equipmentPanel || !menuLayer || !actionButton || !actionLabel ||
-            !ValidSlots(bagClicks, bag.Capacity) || !ValidSlots(wornClicks, 6) ||
-            !ValidSlots(wornLabels, 6))
+        if (!equipmentPanel || !menuLayer || !actionButton || !actionLabel || !ValidSlots(wornLabels, 6))
         {
-            Debug.LogError("장비창 패널, 메뉴, 가방 슬롯과 착용 슬롯 연결을 확인하세요.", this);
+            Debug.LogError("장비창 패널, 메뉴와 착용 슬롯 연결을 확인하세요.", this);
             return;
         }
 
@@ -54,11 +51,6 @@ public sealed class EquipmentWindowUI : MonoBehaviour
         isBlocked = blocked;
         inventoryChanged = changed;
         showMessage = message;
-        for (int i = 0; i < bagClicks.Length; i++)
-        {
-            int index = i;
-            bagClicks[i].RightClick = pos => OpenGearMenu(true, index, pos);
-        }
         for (int i = 0; i < wornClicks.Length; i++)
         {
             int index = i;
@@ -75,11 +67,18 @@ public sealed class EquipmentWindowUI : MonoBehaviour
 
     private void OnDisable() => CloseGearMenu();
 
+    /// <summary>
+    /// 가방에서 생성한 슬롯을 우클릭하면 해당 칸의 장착 메뉴를 연다.
+    /// </summary>
+    internal void OpenBagMenu(int index, Vector2 position)
+    {
+        if (playerEquipment != null && index >= 0 && index < inventory.Capacity)
+            OpenGearMenu(true, index, position);
+    }
+
     private void OnDestroy()
     {
         if (playerEquipment == null) return;
-        // 가방 슬롯이 장비창보다 오래 남아도 사라진 장비창에 입력을 보내지 않게 한다.
-        foreach (var slot in bagClicks) if (slot) slot.RightClick = null;
         foreach (var slot in wornClicks) if (slot) slot.RightClick = null;
     }
 

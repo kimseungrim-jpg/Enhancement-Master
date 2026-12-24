@@ -6,11 +6,18 @@ using System;
 /// </summary>
 public class EquipmentInventory
 {
-    private readonly EquipmentInstance[] slots;
+    private EquipmentInstance[] slots;
 
     public int Capacity => slots.Length;
 
-    
+    /// <summary>
+    /// 가방 확장을 요청하면 기존 장비와 슬롯 번호를 유지하고 뒤에 빈칸을 추가
+    /// </summary>
+    internal void ExpandTo(int capacity)
+    {
+        if (capacity > Capacity) Array.Resize(ref slots, capacity);
+    }
+
     public EquipmentInventory(int capcity = 5)
     {
         if (capcity <= 0)

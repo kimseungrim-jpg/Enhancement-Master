@@ -11,7 +11,19 @@ public sealed class EquipmentSlotView : MonoBehaviour
     [SerializeField] private Image iconImage;
     [SerializeField] private TMP_Text levelText;
 
-    private TMP_Text nameText;
+    internal bool HasDisplayFields => nameText && levelText && iconImage
+        && nameText != levelText && iconImage.gameObject != gameObject
+        && nameText.GetComponentInParent<EquipmentSlotView>(true) == this;
+
+    /// <summary>
+    /// 가방 슬롯을 만들거나 모루를 초기화할 때 각 슬롯에 지정한 이름 텍스트를 사용한다.
+    /// </summary>
+    internal void BindDisplay()
+    {
+        Bind(nameText);
+    }
+
+    [SerializeField] private TMP_Text nameText;
 
     /// <summary>
     /// 가방과 장비창을 초기화할 때 기존 이름 텍스트로 이 슬롯의 표시 컴포넌트를 찾는다.

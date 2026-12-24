@@ -2,12 +2,12 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// 테스트 인벤토리와 지갑을 생성하고 장비 추가/제거/강화를 연결
+/// 인벤토리와 지갑을 생성하고 장비 추가/제거/강화를 연결
 /// 슬롯 버튼은 Inspector에서 연결하고 데이터가 바뀐 직후 화면을 갱신
 /// </summary>
 public sealed class EnhancementTestUI : MonoBehaviour
 {
-    private const int InventorySize = 5;
+    [SerializeField, Min(1)] private int initialCapacity = 15;
 
     [Header("테스트할 장비")]
     [SerializeField] private EquipmentData equipmentData;
@@ -22,9 +22,8 @@ public sealed class EnhancementTestUI : MonoBehaviour
     [SerializeField] private TMP_Text debtText;
 
     [Header("인벤토리와 강화칸")]
-    [SerializeField] private TMP_Text[] slotTexts = new TMP_Text[InventorySize];
-
-    private readonly EquipmentSlotView[] slotViews = new EquipmentSlotView[InventorySize];
+    [SerializeField] private InventoryWindowUI inventoryWindow;
+    [SerializeField] private EquipmentSlotView anvilView;
 
     [SerializeField] private TMP_Text selectedEquipmentText;
     [SerializeField] private TMP_Text resultText;
@@ -46,26 +45,42 @@ public sealed class EnhancementTestUI : MonoBehaviour
 
     private EquipmentInstance SelectedEquipment => selectedSlotIndex < 0 ? null : inventory.GetEquipment(selectedSlotIndex);
 
+    /// <summary>
+    /// 의뢰 제출이나 포기를 시작하면 장비를 고를 수 있도록 가방을 연다.
+    /// </summary>
+    public void OpenInventoryForCommission()
+    {
+        if (inventory != null) inventoryWindow.Open();
+    }
+
+    /// <summary>
+    /// 가방 확장 시 원하는 전체 칸 수를 받는다. 
+    /// 현재보다 작은 값으로 장비가 사라지는 것을 막는다.
+    /// </summary>
+    public void ExpandInventoryTo(int capacity)
+    {
+        if (inventory == null || capacity <= inventory.Capacity || CommissionBlocksActions) return;
+        inventory.ExpandTo(capacity);
+        RefreshUI();
+    }
+    
+    /// <summary>
+    /// 씬이 시작되면 가방과 모루를 연결하고 장비창과 의뢰창에 같은 가방을 전달
+    /// </summary>
     private void Awake()
     {
-        if (slotTexts == null || slotTexts.Length != InventorySize)
+
+        if (!inventoryWindow || !anvilView || !anvilView.HasDisplayFields)
         {
-            Debug.LogError("Slot Texts에 5개 슬롯의 텍스트를 지정하세요.", this);
+            Debug.LogError("가방 UI와 모루의 이름, 아이콘, 강화 단계 연결을 확인하세요.", this);
             return;
         }
 
-        for (int i = 0; i < slotTexts.Length; i++)
-        {
-            if (slotTexts[i] == null)
-            {
-                Debug.LogError($"Slot Texts의 {i}번 텍스트가 없습니다.", this);
-                return;
-            }
+        var bag = new EquipmentInventory(Mathf.Max(1, initialCapacity));
+        if (!inventoryWindow.Initialize(this, bag, equipmentWindowUI)) return;
+        inventory = bag;
+        anvilView.BindDisplay();
 
-            slotViews[i] = EquipmentSlotView.Bind(slotTexts[i]);
-        }
-
-        inventory = new EquipmentInventory(InventorySize);
         enhancementService = new EnhancementService();
         wallet = new GoldWallet(startingGold);
 
@@ -106,7 +121,7 @@ public sealed class EnhancementTestUI : MonoBehaviour
     }
 
     /// <summary>
-    /// 각 슬롯 버튼에서 0~4 번호를 전달하여 호출
+    /// 가방의 슬롯 버튼을 누르면 생성할 때 지정한 칸 번호를 받는다.
     /// 빈칸을 누르면 선택을 해제하고 장비가 있으면 그 칸을 선택
     /// </summary>
     public void OnSlotClicked(int slotIndex)
@@ -115,7 +130,7 @@ public sealed class EnhancementTestUI : MonoBehaviour
 
         if (slotIndex < 0 || slotIndex >= inventory.Capacity)
         {
-            ShowMessage("슬롯 버튼의 번호를 0~4로 지정하세요");
+            ShowMessage($"슬롯 번호는 0부터 {inventory.Capacity - 1}까지입니다.");
             return;
         }
 
@@ -250,20 +265,8 @@ public sealed class EnhancementTestUI : MonoBehaviour
     /// </summary>
     private void RefreshUI()
     {
-        for (int i = 0; i < inventory.Capacity; i++)
-        {
-            EquipmentInstance item = inventory.GetEquipment(i);
-
-            if (slotViews[i] != null)
-            {
-                slotViews[i].Refresh(item, i == selectedSlotIndex);
-                continue;
-            }
-
-            string marker = i == selectedSlotIndex ? "[선택]" : "";
-
-            slotTexts[i].text = $"{marker}{i + 1}번 칸\n{GetEquipmentLabel(item)}";
-        }
+        inventoryWindow.Refresh(selectedSlotIndex);
+        anvilView.Refresh(SelectedEquipment);
 
         if (selectedEquipmentText != null)
         {
