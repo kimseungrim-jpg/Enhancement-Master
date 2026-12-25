@@ -37,10 +37,12 @@ public sealed class EquipmentWindowUI : MonoBehaviour
     public void Initialize(EquipmentInventory bag, PlayerEquipment gear, Func<bool> blocked, Action changed, Action<string> message)
     {
         if (playerEquipment != null) return;
+
         if (bag == null || gear == null || blocked == null || changed == null || message == null)
             throw new ArgumentException("장비창에 필요한 가방, 착용 정보 또는 UI 함수가 없습니다.");
 
-        if (!equipmentPanel || !menuLayer || !actionButton || !actionLabel || !ValidSlots(wornLabels, 6))
+        if (!equipmentPanel || !menuLayer || !actionButton || !actionLabel || !ValidSlots(wornClicks, 6) ||
+            !ValidSlots(wornLabels, 6))
         {
             Debug.LogError("장비창 패널, 메뉴와 착용 슬롯 연결을 확인하세요.", this);
             return;
@@ -51,6 +53,7 @@ public sealed class EquipmentWindowUI : MonoBehaviour
         isBlocked = blocked;
         inventoryChanged = changed;
         showMessage = message;
+
         for (int i = 0; i < wornClicks.Length; i++)
         {
             int index = i;
@@ -59,6 +62,7 @@ public sealed class EquipmentWindowUI : MonoBehaviour
 
             wornClicks[i].RightClick = pos => OpenGearMenu(false, index, pos);
         }
+
         // 슬롯과 UI는 같은 씬에서 함께 사용하며, Awake에서 한 번만 연결한다.
         CloseGearMenu();
         equipmentPanel.SetActive(false);

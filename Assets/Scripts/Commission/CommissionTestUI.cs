@@ -331,6 +331,7 @@ public class CommissionTestUI : MonoBehaviour
             return;
         isAbandoning = false;
         mode = SelectionMode.ChoosingEquipment;
+        inventoryUI.OpenInventoryForCommission();
         ShowMessage("제출할 장비를 인벤토리에서 선택하세요.");
         RefreshUI();
     }
@@ -346,6 +347,7 @@ public class CommissionTestUI : MonoBehaviour
             return;
         isAbandoning = true;
         mode = SelectionMode.ChoosingEquipment;
+        inventoryUI.OpenInventoryForCommission();
         ShowMessage("반환할 장비/흔적을 선택하거나 '제출하지 않는다.'를 누르세요");
         RefreshUI();
     }
